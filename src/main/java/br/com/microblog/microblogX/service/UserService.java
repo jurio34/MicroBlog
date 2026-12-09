@@ -65,6 +65,9 @@ public class UserService {
         return new FollowResponse(followers, true);
 
     }
+    public FollowResponse unfollowProfile(String username, Long currentUserId){
+
+    }
 
 
 }
