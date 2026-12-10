@@ -46,7 +46,7 @@ public class UserService {
         UserModel alvo = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
         UserModel atual = userRepository.findById(currentUserId).
-                orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "usuário não encontrado"));
+                orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "sessão inválida"));
 
         if(alvo.getId().equals(atual.getId())){
             throw  new ResponseStatusException(HttpStatus.BAD_REQUEST, "você não pode seguir a si mesmo");
@@ -66,7 +66,15 @@ public class UserService {
 
     }
     public FollowResponse unfollowProfile(String username, Long currentUserId){
+        UserModel alvo = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
+        UserModel atual = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "sessão inválida"));
+        followRepository.findByFollowerAndFollowing(atual, alvo)
+                .ifPresent(followRepository::delete);
 
+        long followers = followRepository.countByFollowing(alvo);
+        return new FollowResponse(followers, false);
     }
 
 

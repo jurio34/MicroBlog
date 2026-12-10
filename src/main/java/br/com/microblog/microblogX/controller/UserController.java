@@ -24,4 +24,8 @@ public class UserController {
     public ResponseEntity<FollowResponse> follow(@PathVariable String username, @AuthenticationPrincipal JWTUserData user){
         return ResponseEntity.ok(userService.followProfile(username, user.userId()));
     }
+    @DeleteMapping("/username/follow")
+    public ResponseEntity<FollowResponse> unfollow(@PathVariable String username, @AuthenticationPrincipal JWTUserData user){
+        return ResponseEntity.ok(userService.unfollowProfile(username,user.userId()));
+    }
 }
