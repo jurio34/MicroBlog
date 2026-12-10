@@ -56,6 +56,12 @@ public class PostService {
         }
         postRepository.delete(post);
     }
+    public PagedResponse<PostResponse> postsByUsername(String username, Pageable pageable) {
+        UserModel author = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
+        Page<PostModel> posts = postRepository.findByAuthorOrderByCreatedAtDesc(author, pageable);
+        return PagedResponse.from(posts.map(this::toResponse));
+    }
 
 }
 
