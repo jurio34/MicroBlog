@@ -1,15 +1,13 @@
 package br.com.microblog.microblogX.service;
 
-import br.com.microblog.microblogX.dto.PagedResponse;
+import br.com.microblog.microblogX.dto.*;
+import br.com.microblog.microblogX.model.LikeModel;
+import br.com.microblog.microblogX.repository.LikeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import br.com.microblog.microblogX.dto.AuthorResponse;
-import br.com.microblog.microblogX.dto.PostRequest;
-import br.com.microblog.microblogX.dto.PostResponse;
 import br.com.microblog.microblogX.model.PostModel;
 import br.com.microblog.microblogX.model.UserModel;
 import br.com.microblog.microblogX.repository.PostRepository;
@@ -23,6 +21,9 @@ public class PostService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private LikeRepository likeRepository;
 
     public PostResponse create(Long userId, PostRequest request){
         UserModel author = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "usuário não encontrado"));
@@ -65,6 +66,22 @@ public class PostService {
     public PagedResponse<PostResponse> findFeedForUser(Long userId, Pageable pageable){
         Page<PostModel> posts = postRepository.findFeedForUser(userId, pageable);
         return PagedResponse.from(posts.map(this::toResponse));
+    }
+    public LikeResponse likePost(Long postId, Long currentUserId){
+        PostModel post = postRepository.findById(postId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "post não encontrado"));
+        UserModel user = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "sessão inválida"));
+
+        if(likeRepository.existsByUserAndPost(user, post)){
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
+        LikeModel postLiked = new LikeModel();
+        postLiked.setUser(user);
+        postLiked.setPost(post);
+
+        likeRepository.save(postLiked);
+        return new LikeResponse(likeRepository.countByPost(post), true);
     }
 
 }
