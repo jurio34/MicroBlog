@@ -2,15 +2,17 @@ package br.com.microblog.microblogX.service;
 
 import br.com.microblog.microblogX.dto.FollowResponse;
 import br.com.microblog.microblogX.dto.ProfileResponse;
+import br.com.microblog.microblogX.exception.BusinessRuleException;
+import br.com.microblog.microblogX.exception.ConflictException;
+import br.com.microblog.microblogX.exception.ResourceNotFoundException;
+import br.com.microblog.microblogX.exception.UnauthorizedException;
 import br.com.microblog.microblogX.model.FollowModel;
 import br.com.microblog.microblogX.model.UserModel;
 import br.com.microblog.microblogX.repository.FollowRepository;
 import br.com.microblog.microblogX.repository.PostRepository;
 import br.com.microblog.microblogX.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserService {
@@ -23,7 +25,7 @@ public class UserService {
 
     public ProfileResponse getProfile(String username, Long currentUserId){
         UserModel alvo = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário '%s' não encontrado.".formatted(username)));
 
 
         long followers = followRepository.countByFollowing(alvo);
@@ -34,7 +36,7 @@ public class UserService {
 
         if (currentUserId != null && !currentUserId.equals(alvo.getId())) {
             UserModel atual = userRepository.findById(currentUserId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "usuário não encontrado"));
+                    .orElseThrow(() -> UnauthorizedException.invalidSession());
             followedByCurrentUser = followRepository.existsByFollowerAndFollowing(atual, alvo);
         }
 
@@ -44,15 +46,15 @@ public class UserService {
 
     public FollowResponse followProfile(String username, Long currentUserId){
         UserModel alvo = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário '%s' não encontrado.".formatted(username)));
         UserModel atual = userRepository.findById(currentUserId).
-                orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "sessão inválida"));
+                orElseThrow(() -> UnauthorizedException.invalidSession());
 
         if(alvo.getId().equals(atual.getId())){
-            throw  new ResponseStatusException(HttpStatus.BAD_REQUEST, "você não pode seguir a si mesmo");
+            throw new BusinessRuleException("Você não pode seguir a si mesmo.");
         }
         if(followRepository.existsByFollowerAndFollowing(atual, alvo)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "você já segue este usuário");
+            throw new ConflictException("Você já segue '%s'.".formatted(username));
         }
 
         FollowModel follow = new FollowModel();
@@ -67,9 +69,9 @@ public class UserService {
     }
     public FollowResponse unfollowProfile(String username, Long currentUserId){
         UserModel alvo = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "usuário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário '%s' não encontrado.".formatted(username)));
         UserModel atual = userRepository.findById(currentUserId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "sessão inválida"));
+                .orElseThrow(() -> UnauthorizedException.invalidSession());
         followRepository.findByFollowerAndFollowing(atual, alvo)
                 .ifPresent(followRepository::delete);
 

@@ -36,8 +36,12 @@ public class TokenConfig {
             Algorithm algorithm = Algorithm.HMAC256(secret);
         DecodedJWT decode = JWT.require(algorithm)
                     .build().verify(token);
+        Long userId = decode.getClaim("userId").asLong();
+        if (userId == null || decode.getSubject() == null) {
+            return Optional.empty();
+        }
         return Optional.of(JWTUserData.builder()
-                .userId(decode.getClaim("userId").asLong())
+                .userId(userId)
                 .username(decode.getSubject())
                 .build());
                     

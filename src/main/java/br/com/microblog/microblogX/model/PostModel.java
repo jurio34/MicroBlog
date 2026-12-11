@@ -13,7 +13,7 @@ public class PostModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @Column(nullable = false, length = 260)
+    @Column(nullable = false, length = 280)
     private String content;
 
     @ManyToOne

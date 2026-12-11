@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService{
     @Override
     public UserDetails loadUserByUsername(String username)  {
         UserModel user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+        .orElseThrow(() -> new UsernameNotFoundException("Usuário '%s' não encontrado.".formatted(username)));
         return new User(user.getUsername(), user.getPasswordHash(), List.of());
        
     }

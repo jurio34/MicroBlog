@@ -21,8 +21,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import br.com.microblog.microblogX.exception.ConflictException;
+import br.com.microblog.microblogX.exception.UnauthorizedException;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -75,7 +76,7 @@ class PostServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        Assertions.assertThrows(ResponseStatusException.class, () -> {
+        Assertions.assertThrows(UnauthorizedException.class, () -> {
             postService.create(userId, request);
         });
 
@@ -160,8 +161,8 @@ class PostServiceTest {
         when(userRepository.findById(2L)).thenReturn(Optional.of(u));
         when(likeRepository.existsByUserAndPost(u, p)).thenReturn(true);
 
-        ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class, () -> postService.likePost(10L, 2L));
-        Assertions.assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        ConflictException ex = Assertions.assertThrows(ConflictException.class, () -> postService.likePost(10L, 2L));
+        Assertions.assertEquals(HttpStatus.CONFLICT, ex.getStatus());
         verify(likeRepository, never()).save(any());
     }
 
