@@ -36,7 +36,8 @@ public class UserController {
         return ResponseEntity.ok(userService.unfollowProfile(username,user.userId()));
     }
     @GetMapping("/{username}/posts")
-    public PagedResponse<PostResponse> loadUserPost(@PathVariable String username, @PageableDefault(size = 20) Pageable pageable){
-        return postService.postsByUsername(username, pageable);
+    public PagedResponse<PostResponse> loadUserPost(@AuthenticationPrincipal JWTUserData user, @PathVariable String username, @PageableDefault(size = 20) Pageable pageable){
+        Long currentUserId = (user != null)? user.userId():null;
+        return postService.postsByUsername(username, pageable, currentUserId);
     }
 }

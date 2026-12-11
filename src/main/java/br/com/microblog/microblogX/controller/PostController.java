@@ -30,8 +30,9 @@ public class PostController {
          return ResponseEntity.status(HttpStatus.CREATED).body(postService.create(user.userId(), request));
     }
     @GetMapping
-    public PagedResponse<PostResponse> feed(@PageableDefault(size = 20)Pageable pageable){
-        return postService.feed(pageable);
+    public PagedResponse<PostResponse> feed(@AuthenticationPrincipal JWTUserData user, @PageableDefault(size = 20)Pageable pageable){
+        Long currentUserId = (user != null)? user.userId():null;
+        return postService.feed(pageable, currentUserId);
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal JWTUserData user){
