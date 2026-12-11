@@ -1,5 +1,6 @@
 package br.com.microblog.microblogX.controller;
 
+import br.com.microblog.microblogX.dto.LikeResponse;
 import br.com.microblog.microblogX.dto.PagedResponse;
 import br.com.microblog.microblogX.service.PostService;
 import org.springframework.data.domain.Pageable;
@@ -40,5 +41,9 @@ public class PostController {
     @GetMapping("/feed")
     public PagedResponse<PostResponse> feedForUser(@AuthenticationPrincipal JWTUserData user, @PageableDefault(size = 20) Pageable pageable){
         return postService.findFeedForUser(user.userId(), pageable);
+    }
+    @PostMapping("/{id}/like")
+    public ResponseEntity<LikeResponse> likePost(@PathVariable Long id, @AuthenticationPrincipal JWTUserData user){
+        return ResponseEntity.ok(postService.likePost(id,user.userId()));
     }
 }
