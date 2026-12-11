@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import br.com.microblog.microblogX.dto.LoginRequest;
-import br.com.microblog.microblogX.dto.LoginResponse;
+import br.com.microblog.microblogX.dto.AuthUserResponse;
 import br.com.microblog.microblogX.dto.RegisterRequest;
 import br.com.microblog.microblogX.dto.RegisterResponse;
 import br.com.microblog.microblogX.exception.ConflictException;
@@ -47,7 +47,10 @@ public class AuthService {
         UserModel saved = userRepository.save(user);
         return new RegisterResponse(saved.getId(), saved.getUsername(), saved.getEmail());
     }
-    public LoginResponse login(LoginRequest request){
+    /** Resultado interno do login: o token vai para o cookie e o usuário para o corpo da resposta. */
+    public record LoginResult(String token, AuthUserResponse user) {}
+
+    public LoginResult login(LoginRequest request){
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.username(), request.password()));
 
@@ -55,6 +58,6 @@ public class AuthService {
             .orElseThrow(() -> new BadCredentialsException("Usuário ou senha inválidos."));
 
         String token = tokenConfig.generateToken(user);
-        return new LoginResponse(token);
+        return new LoginResult(token, new AuthUserResponse(user.getId(), user.getUsername()));
     }
 }

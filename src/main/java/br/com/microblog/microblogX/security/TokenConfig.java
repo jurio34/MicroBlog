@@ -2,6 +2,7 @@ package br.com.microblog.microblogX.security;
 
 
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -18,6 +19,9 @@ import br.com.microblog.microblogX.model.UserModel;
 @Component 
 public class TokenConfig {
 
+    /** Validade do token. O cookie usa o mesmo valor, para os dois expirarem juntos. */
+    public static final Duration TOKEN_TTL = Duration.ofSeconds(68400);
+
     @Value("${jwt.secret}")
     private String secret;
 
@@ -27,7 +31,7 @@ public class TokenConfig {
         return JWT.create()
         .withClaim("userId", user.getId())
         .withSubject(user.getUsername())
-        .withExpiresAt(Instant.now().plusSeconds(68400))
+        .withExpiresAt(Instant.now().plus(TOKEN_TTL))
         .withIssuedAt(Instant.now())
         .sign(algorithm);
     }

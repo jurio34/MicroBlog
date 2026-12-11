@@ -2,10 +2,10 @@ package br.com.microblog.microblogX.config;
 
 import br.com.microblog.microblogX.exception.ForbiddenOperationException;
 import br.com.microblog.microblogX.exception.UnauthorizedException;
+import br.com.microblog.microblogX.security.AuthCookies;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpHeaders;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -22,17 +22,19 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class SecurityExceptionHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
     private final HandlerExceptionResolver resolver;
+    private final AuthCookies authCookies;
 
-    public SecurityExceptionHandler(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+    public SecurityExceptionHandler(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
+                                    AuthCookies authCookies) {
         this.resolver = resolver;
+        this.authCookies = authCookies;
     }
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) {
-        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        String message = (header != null && header.startsWith("Bearer "))
-                ? "Token inválido ou expirado. Faça login novamente para obter um novo token."
-                : "Autenticação necessária. Envie o header 'Authorization: Bearer <token>'.";
+        String message = authCookies.read(request).isPresent()
+                ? "Sessão inválida ou expirada. Faça login novamente."
+                : "Autenticação necessária. Faça login para continuar.";
         resolver.resolveException(request, response, null, new UnauthorizedException(message));
     }
 
