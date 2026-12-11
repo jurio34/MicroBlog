@@ -46,4 +46,8 @@ public class PostController {
     public ResponseEntity<LikeResponse> likePost(@PathVariable Long id, @AuthenticationPrincipal JWTUserData user){
         return ResponseEntity.ok(postService.likePost(id,user.userId()));
     }
+    @DeleteMapping("/{id}/like")
+    public ResponseEntity<LikeResponse> unlikePost(@PathVariable Long id, @AuthenticationPrincipal JWTUserData user){
+        return ResponseEntity.ok(postService.unlikePost(id, user.userId()));
+    }
 }

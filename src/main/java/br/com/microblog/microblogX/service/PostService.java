@@ -83,6 +83,13 @@ public class PostService {
         likeRepository.save(postLiked);
         return new LikeResponse(likeRepository.countByPost(post), true);
     }
+    public LikeResponse unlikePost(Long postId,Long currentUserId){
+        UserModel user = userRepository.findById(currentUserId).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED ,"sessão inválida"));
+        PostModel post = postRepository.findById(postId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "post não encontrado"));
+
+        likeRepository.findByUserAndPost(user, post).ifPresent(likeRepository::delete);
+        return new LikeResponse(likeRepository.countByPost(post), false);
+    }
 
 }
 
