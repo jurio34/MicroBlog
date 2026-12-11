@@ -17,6 +17,7 @@ public interface PostRepository extends JpaRepository<PostModel, Long> {
                     WHERE p.author.id IN (
                         SELECT f.following.id FROM FollowModel f WHERE f.follower.id = :userId
                     )
+                    OR p.author.id = :userId
                     ORDER BY p.createdAt DESC
             """)
     Page<PostModel> findFeedForUser(@Param("userId") Long userId, Pageable pageable);

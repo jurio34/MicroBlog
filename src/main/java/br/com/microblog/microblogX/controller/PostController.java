@@ -37,5 +37,8 @@ public class PostController {
         postService.delete(id, user.userId());
         return ResponseEntity.noContent().build();
     }
-
+    @GetMapping("/feed")
+    public PagedResponse<PostResponse> feedForUser(@AuthenticationPrincipal JWTUserData user, @PageableDefault(size = 20) Pageable pageable){
+        return postService.findFeedForUser(user.userId(), pageable);
+    }
 }

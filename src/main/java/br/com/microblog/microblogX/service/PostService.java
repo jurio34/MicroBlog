@@ -62,6 +62,10 @@ public class PostService {
         Page<PostModel> posts = postRepository.findByAuthorOrderByCreatedAtDesc(author, pageable);
         return PagedResponse.from(posts.map(this::toResponse));
     }
+    public PagedResponse<PostResponse> findFeedForUser(Long userId, Pageable pageable){
+        Page<PostModel> posts = postRepository.findFeedForUser(userId, pageable);
+        return PagedResponse.from(posts.map(this::toResponse));
+    }
 
 }
 
