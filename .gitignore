@@ -1,37 +1,17 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-.env
-db.microblogX
-*.db
-*.db-journal
+# Regras específicas ficam em backend/.gitignore e frontend/.gitignore.
+# Aqui só o que pode aparecer na raiz do monorepo.
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Sistema operacional
+.DS_Store
+Thumbs.db
+.directory
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
+# Editores (abrindo a raiz do monorepo)
+.idea/
 .vscode/
+*.iml
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
